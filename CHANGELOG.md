@@ -1,3 +1,9 @@
+## v0.19.2 (2026-11-29)
+
+### Fix
+
+- **patch**: write a deleted file with some lines kept as an edit
+
 ## v0.19.1 (2026-11-25)
 
 ### Fix
