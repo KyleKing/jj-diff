@@ -1,5 +1,5 @@
 # Changes here will be overwritten by Copier
-_commit: v0.24.4
+_commit: v0.28.0
 _src_path: gh:KyleKing/my_go_template
 author_email: dev.act.kyle@gmail.com
 author_name: Kyle King
@@ -14,4 +14,5 @@ publish_python: false
 repository_namespace: kyleking
 repository_provider: https://github.com
 use_goreleaser: true
+visibility: public
 

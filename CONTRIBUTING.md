@@ -48,7 +48,7 @@ fail in CI with "Illegal option -o pipefail". A task that uses them sets
 Follow [AGENTS.md](AGENTS.md) for code organization, testing patterns, and error handling.
 [docs/go-best-practices.md](docs/go-best-practices.md) carries the worked examples.
 
-Linting is configured in `.golangci.toml` with 40+ rules. Run `mise run format` to auto-fix.
+Linting is configured in `.golangci.toml`. Run `mise run format` to auto-fix.
 
 ## Git Workflow
 
@@ -77,28 +77,25 @@ Or through mise, which runs the same thing:
 mise run dev [args]
 ```
 
-To test a Homebrew install, use the released version rather than installing from this checkout:
-
-```bash
-brew install --cask kyleking/tap/jj-diff
-```
+To test a released install (a Homebrew cask), use the released version rather than installing from this checkout. Install steps are in the [README](README.md#installation).
 
 
 ## Releases
 
-Automated by the Bump Version workflow.
+The Bump Version workflow releases automatically.
 
 ### Creating a Release
 
 1. Land a `fix:` or `feat:` commit on `main`. Commit types commitizen does not bump (`docs:`, `build(deps):`) cut no tag and publish nothing.
 
-2. GitHub Actions will automatically:
+2. GitHub Actions then:
+   - Wait for the CI workflow to pass on the pushed commit. A failed or cancelled run stops the release before any tag is cut, and goreleaser runs no tests of its own
    - Bump the version, update CHANGELOG.md, and push a `bump:` commit
    - Tag the new version
-   - Run goreleaser to build binaries for Linux, macOS, Windows, and FreeBSD (amd64/arm64) and publish the release
+   - Run goreleaser to build every target `.goreleaser.yml` lists and publish the release
 
    goreleaser runs inside that same workflow because a tag pushed with `GITHUB_TOKEN` does not trigger any other workflow.
-   CI runs on Linux only, so `cmd/jj-diff/crossbuild_test.go` builds every target `.goreleaser.yml` lists during `go test` (skipped under `-short`, and for a `CGO_ENABLED=1` build) to catch a Unix-only call before the tag is cut.
+   CI compiles for its own runner's OS alone, so `cmd/jj-diff/crossbuild_test.go` builds every target `.goreleaser.yml` lists during `go test` (skipped under `-short`, and for a `CGO_ENABLED=1` build) to catch a platform-specific call before the tag is cut.
 
 3. Verify the release by distinct hash, not by asset count. Every target is a separate build, so the checksums must all differ; a repeated hash means one binary was published under several names:
 
@@ -108,15 +105,11 @@ Automated by the Bump Version workflow.
 
    Expect one line per binary. Names should read `jj-diff-linux-amd64`, `jj-diff-darwin-arm64`, `jj-diff-windows-amd64.exe`, and so on.
 
-### Installing via Homebrew
+### Homebrew cask
 
-goreleaser builds the cask and pushes it to `https://github.com/kyleking/homebrew-tap` as part of the release, with the SHA256 values taken from the artifacts it just built:
+goreleaser pushes the cask to `https://github.com/kyleking/homebrew-tap` as part of the release, with the SHA256 values taken from the artifacts it just built. Install steps are in the [README](README.md#homebrew).
 
-```bash
-brew install --cask kyleking/tap/jj-diff
-```
-
-The push needs a `TAP_DEPLOY_KEY` secret scoped to the tap repo; run `scripts/provision-tap-deploy-key.sh` to create it. Without the secret the release still publishes every binary and skips the cask with a warning.
+The push needs a `TAP_DEPLOY_KEY` secret in the `release` environment, which only `main` can read; run `scripts/provision-tap-deploy-key.sh` to create both. Without the secret the release still publishes every binary and skips the cask with a warning.
 
 
 ## Troubleshooting

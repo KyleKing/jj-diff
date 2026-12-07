@@ -2,9 +2,9 @@
 version: 2
 
 before:
+  # No test hook: bump_version.yml waits for CI to pass before it tags.
   hooks:
     - go mod tidy
-    - go test ./...
 
 builds:
   - main: ./cmd/jj-diff
@@ -58,6 +58,7 @@ changelog:
 release:
   draft: false
   prerelease: auto
+  make_latest: '{{ envOrDefault "MAKE_LATEST" "false" }}'
 
 homebrew_casks:
   - name: jj-diff
@@ -71,6 +72,7 @@ homebrew_casks:
         private_key: '{{ envOrDefault "TAP_DEPLOY_KEY" "" }}'
     homepage: https://github.com/kyleking/jj-diff
     description: "Exploring better diff management for jj"
+    license: MIT
     # Without the TAP_DEPLOY_KEY secret the tap push is skipped with a warning
     # and the rest of the release still publishes, so a project that has not
     # been provisioned yet needs no config change here.

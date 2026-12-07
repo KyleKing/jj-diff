@@ -9,10 +9,10 @@
 # one built from `item create --template` with a raw SSHKEY-typed field is not,
 # confirmed against 1Password CLI 2.39.0 across several existing items), adds
 # the public half as a write-enabled deploy key on the tap repo, and stores the
-# private half as the TAP_DEPLOY_KEY Actions secret on the current repo (the
-# name .goreleaser.yml and the release workflow expect). Re-running rotates the
-# key: the old deploy key and 1Password item with the same title are replaced,
-# and the secret is overwritten.
+# private half as the TAP_DEPLOY_KEY secret of the current repo's `release`
+# environment, which only the default branch can deploy to. A repo-wide secret of
+# the same name is deleted. Re-running rotates the key: the old deploy key and
+# 1Password item with the same title are replaced, and the secret is overwritten.
 #
 # Usage: provision-tap-deploy-key.sh [tap-repo]
 #   tap-repo  defaults to <owner>/homebrew-tap for the current repo's owner
@@ -23,13 +23,15 @@
 #             default gh auth token is shared across repos, since the token
 #             running this script needs elevated, repo-scoped permissions:
 #               tap repo:     Administration: Read and write (deploy keys)
-#               current repo: Secrets: Read and write (Actions secret)
+#               current repo: Administration: Read and write (environment),
+#                             Environments and Secrets: Read and write
 #             A fine-grained PAT limited to just these two repos with just
-#             these two permissions avoids granting Administration on every
+#             these permissions avoids granting Administration on every
 #             repo your everyday token can reach.
 
 set -euo pipefail
 
+readonly ENVIRONMENT="release"
 readonly SECRET_NAME="TAP_DEPLOY_KEY"
 OP_VAULT="${OP_VAULT:-Private}"
 
@@ -46,6 +48,20 @@ if ! gh repo view "$tap_repo" >/dev/null 2>&1; then
     echo "Error: $tap_repo does not exist; create it first: gh repo create $tap_repo --public" >&2
     exit 1
 fi
+
+# The environment is restricted before it holds anything.
+default_branch="$(gh repo view --json defaultBranchRef -q .defaultBranchRef.name)"
+environment_path="repos/$target_repo/environments/$ENVIRONMENT"
+echo '{"deployment_branch_policy":{"protected_branches":false,"custom_branch_policies":true}}' |
+    gh api --method PUT "$environment_path" --input - >/dev/null
+policies="$(gh api "$environment_path/deployment-branch-policies" -q '.branch_policies[].name')"
+if [ -z "$policies" ]; then
+    gh api --method POST "$environment_path/deployment-branch-policies" -f name="$default_branch" >/dev/null
+elif [ "$policies" != "$default_branch" ]; then
+    echo "Error: environment '$ENVIRONMENT' allows branches other than $default_branch: $policies" >&2
+    exit 1
+fi
+echo "Environment '$ENVIRONMENT' is limited to $default_branch"
 
 gh repo deploy-key list --repo "$tap_repo" --json id,title \
     -q ".[] | select(.title == \"$title\") | .id" |
@@ -80,5 +96,11 @@ gh repo deploy-key add --repo "$tap_repo" --allow-write --title "$title" "$tmp/i
 echo "Added write deploy key to $tap_repo"
 
 op read "op://$OP_VAULT/$item_id/private key?ssh-format=openssh" |
-    gh secret set "$SECRET_NAME" --repo "$target_repo"
-echo "Set Actions secret $SECRET_NAME on $target_repo"
+    gh secret set "$SECRET_NAME" --repo "$target_repo" --env "$ENVIRONMENT"
+echo "Set secret $SECRET_NAME in the '$ENVIRONMENT' environment of $target_repo"
+
+repo_secrets="$(gh secret list --repo "$target_repo" --json name -q '.[].name')"
+if grep -qx "$SECRET_NAME" <<<"$repo_secrets"; then
+    gh secret delete "$SECRET_NAME" --repo "$target_repo"
+    echo "Deleted the repo-wide $SECRET_NAME secret"
+fi
