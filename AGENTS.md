@@ -60,7 +60,7 @@ report what you found.
 
 `bump_version.yml` runs on every push to `main` whose head commit is not itself a
 `bump:` commit, and a release-worthy commit (`feat`, `fix`, `perf`) lands a
-`bump: version` commit and tag within minutes of your push landing. That means
+`bump: version` commit and tag once CI passes on your push. That means
 `main@origin` moves out from under work you have not pushed yet, so `jj git push`
 regularly refuses with "references unexpectedly moved". The cycle is
 `jj git fetch` → `jj rebase -b <change> -d main@origin` → `jj workspace update-stale`
@@ -248,7 +248,7 @@ Two skills in `.agents/skills` finish what it cannot:
 This project is generated from
 [my_go_template](https://github.com/KyleKing/my_go_template). Edit the template, not the
 render, for anything under `.github/workflows/`, `.golangci.toml`, `hk.pkl`,
-`.goreleaser.yml`, or `.config/mise/conf.d/template.toml` — a `copier update` overwrites
+`.goreleaser.yml`, or `.config/mise/conf.d/template.toml`, because a `copier update` overwrites
 local edits there. Project-specific mise tasks belong in a sibling conf.d file
 (CONTRIBUTING.md explains the load order that makes the filename matter).
 
@@ -266,20 +266,16 @@ hook blocks committing them). Three specifics:
   that the patch needs re-applying.** Read `.copier-answers.yml` first and fix the
   answer; a typo there gets faithfully re-rendered every pass.
 
-Resolve conflicts rather than avoiding them. Adding a file to `_skip_if_exists` looks
-like it removes the friction, and instead it makes the file stop receiving every later
-template fix, silently and forever. A conflict is loud and usually a few lines to
-re-apply, whereas a skipped file drifts without ever saying so. `_skip_if_exists` is
-for files the template has nothing further to say about after the first render, which
-is why it holds `README.md`, `DESIGN.md`, `go.mod`, and `.config/mise.toml` and nothing
-that carries template-maintained content.
+Take each conflict instead of adding the file to `_skip_if_exists`. A skipped file
+stops receiving template fixes without any warning, while a conflict is loud and
+usually a few lines. `_skip_if_exists` holds `README.md`, `DESIGN.md`, `go.mod`, and
+`.config/mise.toml` and nothing else.
 
 Deleting a `_skip_if_exists` file brings it back on the next update, because copier
 only skips a file that is already there. To be rid of one, empty it instead.
 
-Resolving a conflict is half the work. The other half is deciding which side was
-better and backporting it. A `.rej` is a diff between what the template renders and
-what this project actually needed, so it names the gap directly:
+A `.rej` is a diff between what the template renders and what this project needed.
+For each hunk, decide which side was better:
 
 - The template's hunk is better, so take it and delete the local version
 - The local hunk is better and generalizes, so take it locally AND open the change
@@ -288,9 +284,9 @@ what this project actually needed, so it names the gap directly:
 - The local hunk is better and is specific to this project, so take it locally and
   leave the template alone
 
-The second case is the one to watch for, because skipping it means re-resolving the
-same conflict on every future update. If a file clobbers the same way twice, the
-template is rendering the wrong thing and the fix belongs upstream.
+Skipping the second case means resolving the same conflict on every future update.
+A file that clobbers the same way twice means the template renders the wrong thing,
+and the fix belongs upstream.
 
 This file is template-owned and `copier update` keeps it current. Put project-specific
 guidance in `AGENTS.local.md` (loaded below when present) or in a nested `AGENTS.md`

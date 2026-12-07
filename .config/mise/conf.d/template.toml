@@ -2,6 +2,22 @@
 description = "Run benchmarks"
 run = "go test -bench=. -benchmem -run=^$ ./..."
 
+# Go trims its build cache by age only. Fuzz corpora sit outside the two-character
+# directories, and `go clean -cache` keeps them, so they don't count to the cap.
+[tasks."cache:cap"]
+description = "Wipe the shared Go build cache once it exceeds 20 GB"
+shell = "bash -c"
+run = '''
+set -euo pipefail
+cache=$(go env GOCACHE)
+[ -d "$cache/00" ] || exit 0
+kb=$(du -sk "$cache"/?? | awk '{sum += $1} END {print sum}')
+if [ "$kb" -gt $((20 * 1024 * 1024)) ]; then
+  echo "Go build cache is $((kb / 1024 / 1024)) GB (cap 20 GB); cleaning"
+  go clean -cache
+fi
+'''
+
 [tasks.build]
 description = "Build binary"
 run = "go build -v -o jj-diff ./cmd/jj-diff"
@@ -74,6 +90,10 @@ run = ["golangci-lint run --fix ./...", "golines -w -m 120 ."]
 [tasks.hooks]
 description = "Run git hooks"
 run = "hk fix --quiet"
+
+[tasks.install]
+description = "Install the binary, then cap the build cache"
+run = ["go install ./cmd/jj-diff", { task = "cache:cap" }]
 
 [tasks.lint]
 description = "Run linter"
@@ -161,10 +181,10 @@ actionlint = "1.7.12"
 go = "1.26.11"
 "go:github.com/golangci/golines" = "0.16.1"
 "golangci-lint" = "2.15.0"
-hk = "2.13.0"
+hk = "2.14.0"
 jq = "1.8.2"
 ls-lint = "2.3.2"
-"pipx:commitizen" = "4.20.0"
+"pipx:commitizen" = "4.20.1"
 "pipx:copier" = "9.19.1"
 # doneram explain feeds the doneram-fix-bump skill in .agents/skills.
 "github:kyleking/doneram" = "3.1.0"
