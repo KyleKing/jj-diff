@@ -571,12 +571,7 @@ func (m *Model) Scroll(delta int) {
 	}
 
 	totalLines := m.lineIndex.TotalLines
-	newOffset := max(m.offset+delta, 0)
-	if newOffset > totalLines-1 {
-		newOffset = totalLines - 1
-	}
-
-	m.offset = newOffset
+	m.offset = min(max(m.offset+delta, 0), totalLines-1)
 }
 
 // ScrollHalfPageDown scrolls down half of viewHeight. Pass the pane's height, not the terminal's.
