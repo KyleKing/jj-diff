@@ -17,6 +17,7 @@ import (
 	"github.com/kyleking/aragonite/keyusage"
 	"github.com/kyleking/aragonite/tui/coach"
 	"github.com/kyleking/aragonite/tui/launch"
+	"github.com/kyleking/aragonite/tui/resume"
 
 	"github.com/kyleking/jj-diff/internal/config"
 	"github.com/kyleking/jj-diff/internal/diff"
@@ -202,7 +203,11 @@ func main() {
 	// The renderer draws at the depth the theme was fitted to, which inside tmux is not what
 	// Bubble Tea would detect on its own.
 	p := tea.NewProgram(first, tea.WithColorProfile(theme.Profile()))
-	if _, err := p.Run(); err != nil {
+	stopWatching := resume.Watch(p)
+	_, err = p.Run()
+	stopWatching()
+
+	if err != nil {
 		log.Fatalf("Error running program: %v", err)
 	}
 
