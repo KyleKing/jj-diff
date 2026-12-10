@@ -277,7 +277,7 @@ func TestNoFileSelected(t *testing.T) {
 func rowContaining(view, text string) string {
 	var row string
 
-	for _, r := range strings.Split(ansi.Strip(view), "\n") {
+	for r := range strings.SplitSeq(ansi.Strip(view), "\n") {
 		if strings.Contains(r, text) {
 			row = strings.TrimRight(r, " ")
 		}

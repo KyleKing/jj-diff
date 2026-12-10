@@ -1,6 +1,8 @@
 package model
 
 import (
+	"maps"
+
 	"github.com/kyleking/jj-diff/internal/components/filelist"
 	"github.com/kyleking/jj-diff/internal/diff"
 )
@@ -156,9 +158,7 @@ func (s *SelectionState) Clone() *SelectionState {
 
 		for idx, h := range file.Hunks {
 			lines := make(map[int]bool, len(h.SelectedLines))
-			for l, on := range h.SelectedLines {
-				lines[l] = on
-			}
+			maps.Copy(lines, h.SelectedLines)
 
 			hunks[idx] = &HunkSelection{SelectedLines: lines, WholeHunk: h.WholeHunk}
 		}

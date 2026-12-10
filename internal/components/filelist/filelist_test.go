@@ -56,9 +56,9 @@ func expandedRows(t *testing.T, width int, files ...diff.FileChange) []string {
 	m.SetFiles(files)
 
 	view := m.View(width, m.ContentHeight(), true)
-	rows := strings.Split(view, "\n")
+	rows := strings.SplitSeq(view, "\n")
 
-	for _, row := range rows {
+	for row := range rows {
 		if got := lipgloss.Width(row); got != width {
 			t.Errorf("row %q is %d cells, want %d", ansi.Strip(row), got, width)
 		}

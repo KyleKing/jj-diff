@@ -571,11 +571,7 @@ func (m *Model) Scroll(delta int) {
 	}
 
 	totalLines := m.lineIndex.TotalLines
-	newOffset := m.offset + delta
-
-	if newOffset < 0 {
-		newOffset = 0
-	}
+	newOffset := max(m.offset+delta, 0)
 	if newOffset > totalLines-1 {
 		newOffset = totalLines - 1
 	}

@@ -2,6 +2,7 @@
 package model
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -34,10 +35,8 @@ func quits(cmd tea.Cmd) bool {
 	case tea.QuitMsg:
 		return true
 	case tea.BatchMsg:
-		for _, c := range msg {
-			if quits(c) {
-				return true
-			}
+		if slices.ContainsFunc(msg, quits) {
+			return true
 		}
 	}
 

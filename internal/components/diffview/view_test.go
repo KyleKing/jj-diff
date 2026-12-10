@@ -292,7 +292,7 @@ func tallFile() diff.FileChange {
 func lastColumn(view string) string {
 	var b strings.Builder
 
-	for _, row := range strings.Split(ansi.Strip(view), "\n") {
+	for row := range strings.SplitSeq(ansi.Strip(view), "\n") {
 		r := []rune(row)
 		b.WriteRune(r[len(r)-1])
 	}
@@ -396,7 +396,7 @@ func TestCursorLine_OneReverseBarAtSixteenColors(t *testing.T) {
 func cursorRow(t *testing.T, view string) string {
 	t.Helper()
 
-	for _, row := range strings.Split(view, "\n") {
+	for row := range strings.SplitSeq(view, "\n") {
 		if !strings.Contains(ansi.Strip(row), "const limit = 20") {
 			continue
 		}

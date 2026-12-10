@@ -54,7 +54,7 @@ func (c *Client) Conflicts(revision string) ([]ConflictedFile, error) {
 
 	var files []ConflictedFile
 
-	for _, line := range strings.Split(strings.TrimRight(string(out), "\n"), "\n") {
+	for line := range strings.SplitSeq(strings.TrimRight(string(out), "\n"), "\n") {
 		m := conflictLine.FindStringSubmatch(line)
 		if m == nil {
 			continue
@@ -74,8 +74,7 @@ func (c *Client) Conflicts(revision string) ([]ConflictedFile, error) {
 // stderrOf is what a failed command printed on stderr, which exec keeps on the exit error when the
 // caller collected only stdout.
 func stderrOf(err error) string {
-	var exit *exec.ExitError
-	if errors.As(err, &exit) {
+	if exit, ok := errors.AsType[*exec.ExitError](err); ok {
 		return strings.TrimSpace(string(exit.Stderr))
 	}
 

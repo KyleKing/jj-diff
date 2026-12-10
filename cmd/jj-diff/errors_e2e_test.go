@@ -27,7 +27,7 @@ func TestErrors_ReadAsTheProgramsOwnLine(t *testing.T) {
 		t.Fatal("jj-diff outside a repository succeeded")
 	}
 
-	line := strings.SplitN(stderr.String(), "\n", 2)[0]
+	line, _, _ := strings.Cut(stderr.String(), "\n")
 	if stamp.MatchString(line) || !strings.HasPrefix(line, "jj-diff: ") {
 		t.Errorf("the error line is %q, want it led by \"jj-diff: \" and no timestamp", line)
 	}
@@ -38,7 +38,7 @@ func TestErrors_ReadAsTheProgramsOwnLine(t *testing.T) {
 	help.Stderr = &stderr
 	_ = help.Run() //nolint:errcheck // -h exits non-zero by flag's convention; its text is the subject.
 
-	if first := strings.SplitN(stderr.String(), "\n", 2)[0]; first != "Usage: jj-diff [options] [LEFT RIGHT]" {
+	if first, _, _ := strings.Cut(stderr.String(), "\n"); first != "Usage: jj-diff [options] [LEFT RIGHT]" {
 		t.Errorf("usage line = %q, want the program's base name", first)
 	}
 }

@@ -108,8 +108,7 @@ func (c *Client) output(cmd *exec.Cmd) ([]byte, error) {
 
 	err := c.run(cmd, &stderr)
 	if err != nil {
-		var exit *exec.ExitError
-		if errors.As(err, &exit) {
+		if exit, ok := errors.AsType[*exec.ExitError](err); ok {
 			exit.Stderr = stderr.Bytes()
 		}
 	}
@@ -337,9 +336,9 @@ type RevisionInfo struct {
 
 func parseStatus(output string) []FileStatus {
 	var files []FileStatus
-	lines := strings.Split(output, "\n")
+	lines := strings.SplitSeq(output, "\n")
 
-	for _, line := range lines {
+	for line := range lines {
 		line = strings.TrimSpace(line)
 		if line == "" || strings.HasPrefix(line, "Working copy") ||
 			strings.HasPrefix(line, "Parent commit") {
@@ -379,9 +378,9 @@ func parseStatus(output string) []FileStatus {
 
 func parseRevisionInfo(output string) *RevisionInfo {
 	info := &RevisionInfo{}
-	lines := strings.Split(output, "\n")
+	lines := strings.SplitSeq(output, "\n")
 
-	for _, line := range lines {
+	for line := range lines {
 		line = strings.TrimSpace(line)
 		switch {
 		case strings.HasPrefix(line, "Change ID:"):

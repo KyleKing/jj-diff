@@ -106,7 +106,7 @@ func TestFooter_ColumnsOfferOnlyBoundKeys(t *testing.T) {
 		m.cols.visual = visual
 
 		for _, h := range m.footerHints() {
-			for _, key := range strings.Split(h.Key, "/") {
+			for key := range strings.SplitSeq(h.Key, "/") {
 				if !m.bound(key) && !m.bound(h.Key) {
 					t.Errorf("the columns' footer offers %q, which nothing binds", key)
 				}

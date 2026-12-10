@@ -91,7 +91,7 @@ func run(cmd tea.Cmd) []tea.Msg {
 		v.Type().Elem() == reflect.TypeFor[tea.Cmd]() {
 		var out []tea.Msg
 		for i := range v.Len() {
-			c, _ := v.Index(i).Interface().(tea.Cmd) //nolint:errcheck // the element type was checked above.
+			c, _ := reflect.TypeAssert[tea.Cmd](v.Index(i)) //nolint:errcheck // the element type was checked above.
 			out = append(out, run(c)...)
 		}
 

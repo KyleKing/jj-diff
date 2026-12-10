@@ -116,10 +116,7 @@ func FindLinePairs(hunk *Hunk) []LinePair {
 			delCount := delEnd - delStart
 			addCount := addEnd - addStart
 
-			maxPairs := delCount
-			if addCount < maxPairs {
-				maxPairs = addCount
-			}
+			maxPairs := min(addCount, delCount)
 
 			for j := range maxPairs {
 				pairs = append(pairs, LinePair{

@@ -181,7 +181,7 @@ func TestCompareDirectories_LineGranularity(t *testing.T) {
 		t.Fatalf("CompareDirectories: %v", err)
 	}
 
-	for _, line := range strings.Split(patch, "\n") {
+	for line := range strings.SplitSeq(patch, "\n") {
 		if isPatchMetadata(line) {
 			continue
 		}

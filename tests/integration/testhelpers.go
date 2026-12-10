@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -292,13 +293,7 @@ type Pick struct {
 
 // IsHunkSelected implements diff.SelectionState.
 func (p Pick) IsHunkSelected(path string, hunk int) bool {
-	for _, h := range p.Hunks[path] {
-		if h == hunk {
-			return true
-		}
-	}
-
-	return false
+	return slices.Contains(p.Hunks[path], hunk)
 }
 
 // HasPartialSelection implements diff.SelectionState.
@@ -312,13 +307,7 @@ func (p Pick) IsLineSelected(path string, hunk, line int) bool {
 		return true
 	}
 
-	for _, l := range p.Lines[path][hunk] {
-		if l == line {
-			return true
-		}
-	}
-
-	return false
+	return slices.Contains(p.Lines[path][hunk], line)
 }
 
 // Patch is the git patch selecting pick out of revision's diff.
