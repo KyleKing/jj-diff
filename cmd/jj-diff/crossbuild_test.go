@@ -106,9 +106,9 @@ func readReleaseMatrix(t *testing.T) releaseMatrix {
 }
 
 // TestEveryReleaseTargetBuilds compiles the binary for each pair goreleaser
-// ships. CI runs on Linux only, so a Unix-only call (an ioctl, a syscall
-// constant) would pass every other check and fail only the release workflow,
-// after the tag is cut. It skips under -short, since a cold build cache
+// ships. CI compiles for its own runner's OS alone, so a platform-specific call
+// (an ioctl, a syscall constant) would pass every other check and fail only the
+// release workflow, after the tag is cut. It skips under -short, since a cold build cache
 // compiles the standard library once per target.
 //
 // The template keeps this file current, so a project-specific build check
