@@ -1,3 +1,17 @@
+## v0.20.0 (2026-12-10)
+
+### Feat
+
+- **tui**: redraw after an external stop and continue
+
+### Fix
+
+- **lint**: finish the modernize fixes the first pass missed
+
+### Refactor
+
+- apply modernize fixes from the updated linter config
+
 ## v0.19.4 (2026-12-02)
 
 ### Fix
