@@ -1,11 +1,13 @@
 # Changes here will be overwritten by Copier
-_commit: v0.28.0
+_commit: v0.31.0
 _src_path: gh:KyleKing/my_go_template
 author_email: dev.act.kyle@gmail.com
 author_name: Kyle King
 author_username: kyleking
+binary_name: jj-diff
 copyright_date: '2026'
 development_branch: main
+git_object_format: sha1
 module_path: github.com/kyleking/jj-diff
 project_description: Exploring better diff management for jj
 project_name: jj-diff

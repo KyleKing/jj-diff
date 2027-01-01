@@ -164,3 +164,34 @@ jobs:
           # scripts/provision-tap-deploy-key.sh has been run, which goreleaser
           # treats as "skip the tap" rather than as a failure.
           TAP_DEPLOY_KEY: ${{ secrets.TAP_DEPLOY_KEY }}
+
+  # goreleaser pushes the tap commit before bump-version ends, so the cask is
+  # installable as soon as this job starts.
+  install-check:
+    needs: bump-version
+    if: needs.bump-version.outputs.released == 'true'
+    runs-on: macos-15
+    name: Install the released cask on macOS
+    permissions:
+      contents: read
+    steps:
+      - name: Install the cask
+        run: brew install --cask kyleking/tap/jj-diff
+
+      - name: Check that no quarantine remains
+        run: |
+          binary="$(readlink -f "$(which jj-diff)")"
+          attrs="$(xattr -l "$binary")"
+          echo "$attrs"
+          if grep -q com.apple.quarantine <<<"$attrs"; then
+            echo "::error::$binary is still quarantined"
+            exit 1
+          fi
+
+      - name: Run the released binary
+        env:
+          TAG: ${{ needs.bump-version.outputs.tag }}
+        run: |
+          out="$(jj-diff --version)"
+          echo "$out"
+          grep -qF "${TAG#v}" <<<"$out"

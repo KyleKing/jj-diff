@@ -4,10 +4,10 @@
 // `amends`/`import` must come first and cannot interpolate a pkl `local`, so the
 // hk version is a repeated literal. Patch every copy and the mise pin together.
 
-amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
-import "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Builtins.pkl"
+amends "package://github.com/jdx/hk/releases/download/v2.17.0/hk@2.17.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.17.0/hk@2.17.0#/Builtins.pkl"
 
-min_hk_version = "2.14.0"
+min_hk_version = "2.17.0"
 
 // Golden files are byte-exact terminal snapshots and intentionally carry no
 // trailing newline. Any whitespace fixer that rewrites them breaks the tests.
@@ -185,7 +185,12 @@ hooks = new {
     ["pre-commit"] {
         fix = true
         stash = "patch-file"
-        steps = linters
+        steps = new {
+            ...linters
+            ["owner-main-only"] {
+                check = "sh scripts/owner-main-only.sh"
+            }
+        }
     }
     ["pre-push"] {
         steps = new {
