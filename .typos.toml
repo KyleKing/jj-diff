@@ -2,7 +2,8 @@
 # Generated from commit subjects by commitizen, so a typo here can only be fixed
 # by rewriting history. Catch it in the commit message instead.
 # survivors.txt is detest output whose hex mutant ids read as words.
-extend-exclude = ["CHANGELOG.md", ".detest/survivors.txt"]
+# Golden frames cut words at the column edge ("navigatio…").
+extend-exclude = ["*.golden", "CHANGELOG.md", ".detest/survivors.txt"]
 
 [default]
 # Abbreviated commit hashes. Every one of them is a word made of a-f, and

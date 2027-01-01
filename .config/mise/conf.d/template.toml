@@ -92,8 +92,11 @@ description = "Run git hooks"
 run = "hk fix --quiet"
 
 [tasks.install]
-description = "Install the binary, then cap the build cache"
-run = ["go install ./cmd/jj-diff", { task = "cache:cap" }]
+description = "Install the binary into the global Go's bin dir, then cap the build cache"
+run = [
+  "GOBIN=\"$(cd ~ && mise where go)/bin\" go install ./cmd/jj-diff",
+  { task = "cache:cap" },
+]
 
 [tasks.lint]
 description = "Run linter"
@@ -180,16 +183,16 @@ run = "go tool cover -html=coverage.out"
 actionlint = "1.7.12"
 go = "1.26.11"
 "go:github.com/golangci/golines" = "0.16.1"
-"golangci-lint" = "2.15.0"
-hk = "2.14.0"
+"golangci-lint" = "2.16.0"
+hk = "2.17.0"
 jq = "1.8.2"
 ls-lint = "2.3.2"
 "pipx:commitizen" = "4.20.1"
 "pipx:copier" = "9.19.1"
 # doneram explain feeds the doneram-fix-bump skill in .agents/skills.
-"github:kyleking/doneram" = "3.1.0"
+"github:kyleking/doneram" = "3.2.2"
 "pipx:yamllint" = "1.38.0"
 pkl = "0.33.1"
-shellcheck = "0.11.0"
-tombi = "1.11.3"
-typos = "1.52.2"
+shellcheck = "0.12.0"
+tombi = "1.12.0"
+typos = "1.53.0"

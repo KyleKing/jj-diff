@@ -55,11 +55,18 @@ When a check fails, fix the cause. Do not skip a test, widen a timeout, or disab
 linter to get to green. Three fix-and-push rounds with no new root cause means stop and
 report what you found.
 
-
 ## Releases race your push
 
-`bump_version.yml` runs on every push to `main` whose head commit is not itself a
-`bump:` commit, and a release-worthy commit (`feat`, `fix`, `perf`) lands a
+The maintainer works trunk-based on `main`: no feature branches and no pull requests
+for personal projects. Commit small Conventional Commits straight to `main` and push.
+Contributors other than the maintainer fork the repository and open a pull request.
+
+The `owner-main-only` pre-commit step refuses a commit on any other branch when
+`origin` belongs to the local `gh` login. `jj git push` runs no git hooks, so jj users
+are covered by this convention only.
+
+Pushing is the release step. `bump_version.yml` runs on every push to `main` whose
+head commit is not itself a `bump:` commit, and a release-worthy commit (`feat`, `fix`, `perf`) lands a
 `bump: version` commit and tag once CI passes on your push. That means
 `main@origin` moves out from under work you have not pushed yet, so `jj git push`
 regularly refuses with "references unexpectedly moved". The cycle is
@@ -74,7 +81,6 @@ Two jj-vs-git traps that recur here: `jj git push` does not run git hooks, so an
 unable to read promisor objects (`Object <id> of type file not found` on checkout),
 fixed by `git config --unset remote.origin.partialclonefilter` plus a
 `git fetch --refetch`.
-
 
 ## Layout
 
